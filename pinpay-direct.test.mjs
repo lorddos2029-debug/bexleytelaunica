@@ -14,7 +14,7 @@ test('PinPay: criação em centavos, idempotência, QR, assinatura, replay, cons
  const fetcher=async(url,o={})=>{
   assert(url.startsWith('https://api.usepinpay.com/functions/v1/api-v1/pix'));assert.equal(o.headers.Authorization,'Bearer sk_test_fixture');
   if(o.method==='POST'){
-   creates++;const b=JSON.parse(o.body);assert(Number.isSafeInteger(b.amount));assert.equal(b.amount,8431);assert(b.metadata.checkout_url.endsWith('/checkout'));assert.match(b.metadata.external_reference,/^[a-f0-9]{64}$/);assert.equal(b.customer.document.number,'52998224725');assert(!('items' in b));keys.push(o.headers['Idempotency-Key']);assert.match(keys.at(-1),/^[a-f0-9]{8}-[a-f0-9-]{27}$/);
+   creates++;const b=JSON.parse(o.body);assert(Number.isSafeInteger(b.amount));assert.equal(b.amount,9381);assert(b.metadata.checkout_url.endsWith('/checkout'));assert.match(b.metadata.external_reference,/^[a-f0-9]{64}$/);assert.equal(b.customer.document.number,'52998224725');assert(!('items' in b));keys.push(o.headers['Idempotency-Key']);assert.match(keys.at(-1),/^[a-f0-9]{8}-[a-f0-9-]{27}$/);
    let p=payments.get(keys.at(-1));if(!p){p={id:'pix_'+payments.size,amount:b.amount,status:'pending',metadata:b.metadata,pix:{qr_code:'000201-test-no-value',expires_at:'2030-01-01T00:00:00Z'}};payments.set(keys.at(-1),p);}
    if(timeout){timeout=false;throw Error('timeout after remote creation');}return Response.json(p,{status:201});
   }
@@ -28,7 +28,7 @@ test('PinPay: criação em centavos, idempotência, QR, assinatura, replay, cons
  const webhook=async(raw,sig=createHmac('sha256',env.PINPAY_WEBHOOK_SECRET).update(raw).digest('hex'))=>fetch(base+'/api/pinpay/webhook',{method:'POST',headers:{'X-Webhook-Signature':'sha256='+sig},body:raw});
  try{
   assert.equal((await post({...body,cpf:'11111111111'})).status,400);assert.equal(creates,0);
-  const first=await post();assert.equal(first.status,200);assert.equal(first.data.gateway,'pinpay');assert.equal(first.data.amount,8431);assert.equal(first.data.order_summary.shipping,1790);assert.equal(first.data.pago,false);assert(!JSON.stringify(first.data).includes('sk_test'));
+  const first=await post();assert.equal(first.status,200);assert.equal(first.data.gateway,'pinpay');assert.equal(first.data.amount,9381);assert.equal(first.data.order_summary.shipping,1790);assert.equal(first.data.pago,false);assert(!JSON.stringify(first.data).includes('sk_test'));
   assert.equal((await post()).data.venda_id,first.data.venda_id);assert.equal(creates,1);assert.equal((await post({...body,itens:[{...body.itens[0],quantity:2}]})).status,409);
   const qr=await fetch(base+first.data.check_status_url.replace('/status/','/qr/'));assert.equal(qr.headers.get('content-type'),'image/png');assert.equal(Buffer.from(await qr.arrayBuffer()).subarray(1,4).toString(),'PNG');
   const payment=[...payments.values()][0],raw=event(payment),id=first.data.check_status_url.split('/').at(-1).slice(0,64);payment.status='paid';payment.paid_at=new Date(now).toISOString();

@@ -38,3 +38,5 @@ body.reference-product.pdp-page{font-family:Montserrat,Arial,sans-serif;font-siz
 .pdp-page .reference-announcement{height:44px}
 @media(max-width:767px){.pdp-page .reference-announcement{height:38px}}
 @media(prefers-reduced-motion:reduce){.pdp-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+body[data-product="alfaiataria"] .pdp-gallery-main>img{object-fit:contain}
