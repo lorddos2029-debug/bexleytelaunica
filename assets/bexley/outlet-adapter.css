@@ -40,3 +40,6 @@ body.reference-product.pdp-page{font-family:Montserrat,Arial,sans-serif;font-siz
 @media(prefers-reduced-motion:reduce){.pdp-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 body[data-product="alfaiataria"] .pdp-gallery-main>img{object-fit:contain}
+
+body[data-product="tatica"] .pdp-gallery-main>img{object-fit:contain}body[data-product="tatica"] .pdp-size{min-width:68px;width:auto;flex-basis:68px;font-size:11px}.tatica-size-chart{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0}.tatica-size-chart span{padding:10px;background:#f5f5f5;border-radius:6px;font-size:12px}
+body[data-product="tatica"] .bex-sizes button.pdp-size{min-width:76px;width:76px;flex-basis:76px;font-size:10.5px;padding:0 3px}

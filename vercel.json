@@ -190,6 +190,14 @@
     {
       "source": "/vibration/",
       "destination": "/vibration.html"
+    },
+    {
+      "source": "/tatica",
+      "destination": "/tatica.html"
+    },
+    {
+      "source": "/tatica/",
+      "destination": "/tatica.html"
     }
   ],
   "headers": [
