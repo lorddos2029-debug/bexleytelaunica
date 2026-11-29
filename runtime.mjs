@@ -1,3 +1,4 @@
+import {createBeehivePayments} from './beehive-payments.mjs';
 import {createPayments} from './payments.mjs';
 import {createPayout} from './payout.mjs';
 import {createPanel,configStore} from './panel.mjs';
@@ -5,6 +6,7 @@ import {pinpayFetcher,pinpayNotification} from './pinpay.mjs';
 import {createPinpayPayments} from './pinpay-payments.mjs';
 import {createVaulticPayments} from './vaultic-payments.mjs';
 export function createRuntime({env=process.env,root,stateless=true,fetcher=fetch,secure=true,store}={}){
+ const beehive=createBeehivePayments({env,root,fetcher}),beehiveActive=env.PAYMENT_PROVIDER==='beehive';
  const shared={utmifyToken:env.UTMIFY_API_TOKEN,metaPixelId:env.META_PIXEL_ID,metaToken:env.META_ACCESS_TOKEN,stateless,fetcher};
  const directPinpay=createPinpayPayments({env,root,fetcher});
  const pinpayActive=env.PIX_PROVIDER==='pinpay';
@@ -14,6 +16,7 @@ export function createRuntime({env=process.env,root,stateless=true,fetcher=fetch
  const card=createPayout({secretKey:env.PAYOUT_SECRET_KEY,publicKey:env.PAYOUT_PUBLIC_KEY,...shared});
  const panel=createPanel({passwordHash:env.ADMIN_PASSWORD_HASH,sessionSecret:env.ADMIN_SESSION_SECRET,pinpaySecret:env.PINPAY_SECRET_KEY,urusKey:env.URUSPAY_API_KEY,store:store||configStore({root}),fetcher,secure});
  async function handle(req,res,route){
+  if(route.startsWith('/api/beehive/')||(beehiveActive&&['/api/charge','/api/card/charge','/api/card/config','/api/payment-config'].includes(route)))return beehive.handle(req,res,route);
   if(route==='/api/pinpay/webhook'||/^\/api\/pinpay\/(status|qr)\/[a-f0-9]{64}_[a-f0-9]{64}$/.test(route)||(route==='/api/charge'&&pinpayActive))return directPinpay.handle(req,res,route);
   if(route==='/api/panel/config'&&pinpayActive){if(req.method==='POST'){res.writeHead(409,{'Content-Type':'application/json'});return res.end(JSON.stringify({error:'A PinPay está configurada como adquirente do Pix no servidor.'}));}const end=res.end.bind(res);res.end=body=>{try{const d=JSON.parse(body);if(d.provider){d.provider='pinpay';d.providers.pinpay={configured:!!env.PINPAY_SECRET_KEY};body=JSON.stringify(d);}}catch{}return end(body);};}
 

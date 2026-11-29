@@ -47,3 +47,5 @@ for(const f of ["outlet-product.css","outlet-adapter.css","outlet-layout.mjs","b
 fs.copyFileSync("vibration.html","public/vibration.html");for(const f of ["home.css","home.mjs","loja-bexley-quadrada.jpg"])fs.copyFileSync("assets/bexley/"+f,"public/assets/bexley/"+f);
 
 fs.copyFileSync("assets/bexley/home-banner.jpg","public/assets/bexley/home-banner.jpg");
+
+for(const f of ["beehive-card.mjs","beehive-phone.mjs"])fs.copyFileSync("assets/bexley/"+f,"public/assets/bexley/"+f);
