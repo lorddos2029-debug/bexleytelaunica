@@ -44,6 +44,6 @@ fs.copyFileSync('cueca.html','public/cueca.html');for(let n=1;n<=9;n++)fs.copyFi
 
 for(const f of ["outlet-product.css","outlet-adapter.css","outlet-layout.mjs","black-friday-banner.png"])fs.copyFileSync("assets/bexley/"+f,"public/assets/bexley/"+f);
 
-fs.copyFileSync("vibration.html","public/vibration.html");for(const f of ["home.css","home.mjs","loja-bexley.jpg"])fs.copyFileSync("assets/bexley/"+f,"public/assets/bexley/"+f);
+fs.copyFileSync("vibration.html","public/vibration.html");for(const f of ["home.css","home.mjs","loja-bexley-quadrada.jpg"])fs.copyFileSync("assets/bexley/"+f,"public/assets/bexley/"+f);
 
 fs.copyFileSync("assets/bexley/home-banner.jpg","public/assets/bexley/home-banner.jpg");
