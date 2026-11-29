@@ -182,6 +182,14 @@
     {
       "source": "/alfaiataria/",
       "destination": "/alfaiataria.html"
+    },
+    {
+      "source": "/vibration",
+      "destination": "/vibration.html"
+    },
+    {
+      "source": "/vibration/",
+      "destination": "/vibration.html"
     }
   ],
   "headers": [
