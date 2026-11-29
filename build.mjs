@@ -41,3 +41,5 @@ for(const f of ['reference-base.css','reference-product.css','reference-checkout
 fs.copyFileSync('assets/bexley/storefront-footer.css','public/assets/bexley/storefront-footer.css');
 
 fs.copyFileSync('cueca.html','public/cueca.html');for(let n=1;n<=9;n++)fs.copyFileSync('assets/bexley/cueca-'+n+'.png','public/assets/bexley/cueca-'+n+'.png');for(let n=1;n<=6;n++)fs.copyFileSync('assets/bexley/cueca-review-'+n+'.png','public/assets/bexley/cueca-review-'+n+'.png');
+
+for(const f of ["outlet-product.css","outlet-adapter.css","outlet-layout.mjs","black-friday-banner.png"])fs.copyFileSync("assets/bexley/"+f,"public/assets/bexley/"+f);

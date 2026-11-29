@@ -11,4 +11,4 @@ console.log('PASS: 7 tamanhos, kit fixo, tamanho compartilhado, fotos, avaliaÃ§Ã
 
 assert.equal($('#bex-color-picker').length,0);assert.deepEqual(p.colors,['Cinza-claro + Preto + Azul Nebuloso']);
 
-assert.equal($('.reference-pricing>p').text(),'R$ 69,90');assert.equal($('.reference-pricing>small').text(),'R$ 66,41 no PIX');
+assert.equal($('.pdp-price-now').text(),'R$ 69,90');assert.equal($('.pdp-price-meta').text(),'5% OFF no PIX: R$ 66,41');
