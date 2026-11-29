@@ -16,6 +16,11 @@ export function createRuntime({env=process.env,root,stateless=true,fetcher=fetch
  const card=createPayout({secretKey:env.PAYOUT_SECRET_KEY,publicKey:env.PAYOUT_PUBLIC_KEY,...shared});
  const panel=createPanel({passwordHash:env.ADMIN_PASSWORD_HASH,sessionSecret:env.ADMIN_SESSION_SECRET,pinpaySecret:env.PINPAY_SECRET_KEY,urusKey:env.URUSPAY_API_KEY,store:store||configStore({root}),fetcher,secure});
  async function handle(req,res,route){
+  if(route==='/api/location'){
+   const states={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
+   const state=req.headers['x-vercel-ip-country']==='BR'?states[String(req.headers['x-vercel-ip-country-region']||'').toUpperCase()]:null;
+   res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'private, no-store'});return res.end(JSON.stringify({state:state||null}));
+  }
   if(route.startsWith('/api/beehive/')||(beehiveActive&&['/api/charge','/api/card/charge','/api/card/config','/api/payment-config'].includes(route)))return beehive.handle(req,res,route);
   if(route==='/api/pinpay/webhook'||/^\/api\/pinpay\/(status|qr)\/[a-f0-9]{64}_[a-f0-9]{64}$/.test(route)||(route==='/api/charge'&&pinpayActive))return directPinpay.handle(req,res,route);
   if(route==='/api/panel/config'&&pinpayActive){if(req.method==='POST'){res.writeHead(409,{'Content-Type':'application/json'});return res.end(JSON.stringify({error:'A PinPay está configurada como adquirente do Pix no servidor.'}));}const end=res.end.bind(res);res.end=body=>{try{const d=JSON.parse(body);if(d.provider){d.provider='pinpay';d.providers.pinpay={configured:!!env.PINPAY_SECRET_KEY};body=JSON.stringify(d);}}catch{}return end(body);};}
