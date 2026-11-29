@@ -33,8 +33,8 @@ body.reference-product.pdp-page{font-family:Montserrat,Arial,sans-serif;font-siz
 .pdp-page .outlet-reviews,.pdp-page .outlet-related{max-width:1100px;margin:0 auto;padding:24px 16px 40px}.pdp-page .outlet-related>div{gap:16px}.pdp-page .reference-related-card{border:0;border-radius:0;padding:0;background:#fff;overflow:hidden}.pdp-page .reference-related-card img{border-radius:10px;aspect-ratio:1;object-fit:cover;height:auto;width:100%;background:#f5f5f5}.pdp-page .reference-related-card h3{margin:12px 0 8px;line-height:1.45}.pdp-page .reference-related-card strong{font-size:16px;font-weight:700;color:#111}.pdp-page .reference-related-card small{display:block;margin-top:6px;font-size:11px;color:#6b6b6b}
 @media(min-width:1024px){.pdp-page #comprar.pdp-top{grid-template-columns:minmax(0,1fr) minmax(340px,400px);gap:40px;max-width:1080px;margin:0 auto;padding:24px 24px 0;align-items:start}.pdp-page .pdp-buybox{padding:8px 0 0}.pdp-page .reference-title-row h1.pdp-title{font-size:26.4px}.pdp-page .pdp-gallery{position:sticky;top:72px}.pdp-page .pdp-thumbs{padding:12px 0 0}.pdp-page .bex-sizes button.pdp-size{width:48px;height:48px;flex-basis:48px;font-size:13.6px}.pdp-page .pdp-below{padding:20px 24px 48px}.pdp-page .outlet-reviews,.pdp-page .outlet-related{padding:32px 24px 48px}}
 .pdp-page .reference-pricing p.pdp-price-meta{font-size:12.8px;color:#16a34a;font-weight:700;letter-spacing:normal;line-height:1.4;margin:8px 0 0}
-.pdp-page .reference-header a{width:140px;height:48px;overflow:hidden;display:grid;place-items:center}
-.pdp-page .reference-header .reference-logo{transform:scale(2.8)}
+.pdp-page .reference-header a{width:140px;height:54px;overflow:visible;display:grid;place-items:center}
+.pdp-page .reference-header .reference-logo{transform:scale(2);object-fit:contain}
 .pdp-page .reference-announcement{height:44px}
 @media(max-width:767px){.pdp-page .reference-announcement{height:38px}}
 @media(prefers-reduced-motion:reduce){.pdp-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
