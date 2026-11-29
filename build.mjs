@@ -53,3 +53,5 @@ for(const f of ["beehive-card.mjs","beehive-phone.mjs"])fs.copyFileSync("assets/
 for(let n=2;n<=7;n++)fs.copyFileSync("assets/bexley/alfaiataria-"+n+"-hd.jpg","public/assets/bexley/alfaiataria-"+n+"-hd.jpg");
 
 fs.copyFileSync("tatica.html","public/tatica.html");for(let n=1;n<=11;n++)fs.copyFileSync("assets/bexley/tatica-"+n+".jpg","public/assets/bexley/tatica-"+n+".jpg");for(let n=1;n<=6;n++)fs.copyFileSync("assets/bexley/tatica-review-"+n+".jpg","public/assets/bexley/tatica-review-"+n+".jpg");
+
+fs.copyFileSync("dryfit.html","public/dryfit.html");for(let n=1;n<=6;n++)fs.copyFileSync("assets/bexley/dryfit-"+n+".jpg","public/assets/bexley/dryfit-"+n+".jpg");

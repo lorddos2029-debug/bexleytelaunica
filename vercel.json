@@ -198,6 +198,14 @@
     {
       "source": "/tatica/",
       "destination": "/tatica.html"
+    },
+    {
+      "source": "/dryfit",
+      "destination": "/dryfit.html"
+    },
+    {
+      "source": "/dryfit/",
+      "destination": "/dryfit.html"
     }
   ],
   "headers": [
