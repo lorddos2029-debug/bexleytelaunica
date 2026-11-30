@@ -63,3 +63,5 @@ fs.copyFileSync('assets/bexley/black-friday-banner.png','public/assets/bexley/bl
 fs.copyFileSync('coturno.html','public/coturno.html');for(let n=1;n<=8;n++)fs.copyFileSync('assets/bexley/coturno-'+n+'.png','public/assets/bexley/coturno-'+n+'.png');
 
 for(let n=1;n<=9;n++)fs.copyFileSync('assets/bexley/coturno-review-'+n+'.png','public/assets/bexley/coturno-review-'+n+'.png');
+
+for(const name of ['visa','mastercard','elo','amex'])fs.copyFileSync('assets/bexley/checkout-'+name+'.svg','public/assets/bexley/checkout-'+name+'.svg');
