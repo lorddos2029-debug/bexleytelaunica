@@ -8,6 +8,14 @@
   },
   "rewrites": [
     {
+      "source": "/palmeiras",
+      "destination": "/palmeiras.html"
+    },
+    {
+      "source": "/palmeiras/",
+      "destination": "/palmeiras.html"
+    },
+    {
       "source": "/cueca",
       "destination": "/cueca.html"
     },
