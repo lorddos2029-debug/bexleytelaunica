@@ -57,3 +57,5 @@ fs.copyFileSync("tatica.html","public/tatica.html");for(let n=1;n<=11;n++)fs.cop
 fs.copyFileSync("dryfit.html","public/dryfit.html");for(let n=1;n<=6;n++)fs.copyFileSync("assets/bexley/dryfit-"+n+".jpg","public/assets/bexley/dryfit-"+n+".jpg");
 
 fs.copyFileSync('palmeiras.html','public/palmeiras.html');for(let n=1;n<=6;n++)fs.copyFileSync('assets/bexley/palmeiras-'+n+'.png','public/assets/bexley/palmeiras-'+n+'.png');
+
+fs.copyFileSync('assets/bexley/black-friday-banner.png','public/assets/bexley/black-friday-banner.png');

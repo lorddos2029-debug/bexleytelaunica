@@ -30,3 +30,6 @@ body.reference-product{--primary:142 71% 45%;--accent:152 55% 45%;--foreground:0
 .reference-product .reference-buy{border-radius:10px;height:52px;background:#19c45b;font-size:14px;font-weight:800;letter-spacing:.5px;box-shadow:0 8px 17px #19c45b33;margin-top:20px}.pdp-payment-note{text-align:center;color:#858585;font-size:12px;line-height:20px;margin:10px 0 18px}.reference-product .bex-add-cart{margin-top:0}.reference-product .reference-trust{margin-top:16px}
 
 .reference-product .pdp-ship .pdp-ship-icon svg{color:#00b344}
+
+/* Supplied campaign artwork; crop only the empty margins in CSS. */
+.reference-product .reference-image-announcement{display:block;position:relative;width:100%;height:auto;min-height:0;aspect-ratio:2172/205;padding:0;overflow:hidden;background:#000}.reference-image-announcement img{position:absolute;top:0;left:0;display:block;width:100%;max-width:none;height:auto;transform:translateY(-34.25414%)}
