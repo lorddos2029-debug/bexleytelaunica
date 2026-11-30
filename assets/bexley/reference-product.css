@@ -33,3 +33,6 @@ body.reference-product{--primary:142 71% 45%;--accent:152 55% 45%;--foreground:0
 
 /* Supplied campaign artwork; crop only the empty margins in CSS. */
 .reference-product .reference-image-announcement{display:block;position:relative;width:100%;height:auto;min-height:0;aspect-ratio:2172/205;padding:0;overflow:hidden;background:#000}.reference-image-announcement img{position:absolute;top:0;left:0;display:block;width:100%;max-width:none;height:auto;transform:translateY(-34.25414%)}
+
+body.reference-product .reference-header .reference-logo{width:94px;height:94px}
+
