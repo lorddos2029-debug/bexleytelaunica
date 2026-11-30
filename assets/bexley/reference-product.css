@@ -14,3 +14,19 @@ body.reference-product{--primary:142 71% 45%;--accent:152 55% 45%;--foreground:0
 .reference-customer-photos>div>a{display:block;flex:0 0 80px;width:80px}.reference-customer-photos img{min-width:80px}.reference-rating-bars>div>span:first-child{display:flex;gap:10px;align-items:center}.reference-rating-bars .reference-bar-star{color:#f59e0b;font-size:14px!important}
 
 .reference-product .reference-review-summary .reference-bar-star{color:#f59e0b!important}
+
+/* Product purchase area, matching the supplied reference. */
+.reference-product .reference-pricing{padding:16px 0 20px;border-top:1px solid #e8e8e8;margin:16px 0 0}
+.pdp-price-row{display:flex;align-items:center;gap:10px}.reference-product .reference-current-price{margin:0;font-size:34px;line-height:41px;letter-spacing:-.7px;font-weight:800;color:#141414}
+.pdp-discount{background:#ec1745;color:#fff;font-size:11px;line-height:24px;padding:0 8px;font-weight:700;border-radius:9px}
+.pdp-saving{font-size:12px;color:#858585;line-height:20px;margin-top:2px}.reference-product .reference-pricing .reference-previous-price{display:inline;font:inherit;margin:0;color:inherit}.pdp-saving strong{font-weight:700;color:#00b344}
+.pdp-installments{font-size:13px;line-height:22px;color:#536070;margin-top:2px}.pdp-installments strong{font-weight:700}
+.reference-product .pdp-ship{display:flex;gap:12px;align-items:center;border-top:1px solid #e8e8e8;border-bottom:1px solid #e8e8e8;border-radius:0;background:#fff;padding:16px 0;margin:0 0 22px;color:#505050;font-size:14px;line-height:21px}
+.pdp-ship-icon{display:flex;align-items:center;justify-content:center;flex:0 0 36px;height:36px;border-radius:10px;background:#edfbf2;color:#00b344}.pdp-ship p{margin:0}.pdp-ship strong{display:block;text-transform:uppercase;color:#00b344;font-size:12px;font-weight:700;line-height:18px;letter-spacing:.3px}
+.reference-product .pdp-size-label{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#737373;letter-spacing:1px}.pdp-size-label strong{font-size:13px;font-weight:600;color:#141414;text-transform:none;letter-spacing:0}
+.reference-product .bex-sizes{gap:7px}.reference-product .bex-sizes button{min-width:42px;width:auto;height:43px;padding:0 13px;border:1px solid #dadada;border-radius:11px;background:#fff;color:#141414;font-size:13px;font-weight:600}.reference-product .bex-sizes button[aria-pressed=true]{background:#141414;border-color:#141414;color:#fff}
+.pdp-quantity-label{display:flex;justify-content:space-between;align-items:center;margin-top:24px!important;margin-bottom:10px;color:#737373;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}.pdp-quantity-label span:last-child{color:#141414;font-size:13px;letter-spacing:0}
+.reference-product .bex-quantity{display:inline-flex;border:1px solid #dadada;border-radius:11px;overflow:hidden;height:46px;gap:0;box-shadow:0 3px 8px #00000008;margin-top:0}.reference-product .bex-quantity button,.reference-product .bex-quantity output{width:42px;min-width:42px;display:flex;align-items:center;justify-content:center;height:44px;border:0;border-radius:0;background:#fff;font-weight:700}.reference-product .bex-quantity output{border-left:1px solid #eee;border-right:1px solid #eee}.bex-quantity button:disabled{color:#aaa}
+.reference-product .reference-buy{border-radius:10px;height:52px;background:#19c45b;font-size:14px;font-weight:800;letter-spacing:.5px;box-shadow:0 8px 17px #19c45b33;margin-top:20px}.pdp-payment-note{text-align:center;color:#858585;font-size:12px;line-height:20px;margin:10px 0 18px}.reference-product .bex-add-cart{margin-top:0}.reference-product .reference-trust{margin-top:16px}
+
+.reference-product .pdp-ship .pdp-ship-icon svg{color:#00b344}
