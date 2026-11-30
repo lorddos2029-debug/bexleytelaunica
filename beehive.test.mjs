@@ -12,7 +12,7 @@ test('Beehive: server totals, tokenized card, durable replay, verified status an
  try{
   const config=await fetch(base+'/api/card/config').then(r=>r.json());assert.equal(config.enabled,true);assert(!JSON.stringify(config).includes('sk_fixture'));
   assert.equal((await post({...body,cpf:'11111111111'})).status,400);assert.equal(creates,0);
-  const first=await post();assert.equal(first.status,200);assert.equal(first.data.amount,9381);assert.equal(first.data.pago,false);assert.equal(first.data.pix_code,'000201-fixture');assert.equal((await post()).data.venda_id,first.data.venda_id);assert.equal(creates,1);
+  const first=await post();assert.equal(first.status,200);assert.equal(first.data.amount,8981);assert.equal(first.data.pago,false);assert.equal(first.data.pix_code,'000201-fixture');assert.equal((await post()).data.venda_id,first.data.venda_id);assert.equal(creates,1);
   assert.equal((await post({...body,frete:'free'})).status,409);
   const qr=await fetch(base+first.data.check_status_url.replace('/status/','/qr/'));assert.equal(qr.headers.get('content-type'),'image/png');
   const id=first.data.check_status_url.split('/').at(-1).slice(0,64),payment=transactions.get(first.data.venda_id),webhook=new URL(bodies[0].postbackUrl).pathname;

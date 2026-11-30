@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {createPayments} from './payments.mjs';
 import {createUrusWebhook} from './urus-webhook.mjs';
-const store=new Map(),orders=[],events=[];let chargePayload,paid=false,metaFail=false,amount=37.91,email='buyer@example.com';
+const store=new Map(),orders=[],events=[];let chargePayload,paid=false,metaFail=false,amount=35.91,email='buyer@example.com';
 const options={webhookStore:{write:async(id,value)=>store.set(id,value),read:async id=>store.get(id)||null},key:'test-key',root:path.join(os.tmpdir(),'bexley-webhook-test'),stateless:true,utmifyToken:'utm-test',metaPixelId:'pixel-test',metaToken:'meta-test',fetcher:async(url,o={})=>{
  if(url.includes('api.utmify.com.br')){orders.push(JSON.parse(o.body));return {ok:true,status:200,json:async()=>({OK:true})}}
  if(url.includes('graph.facebook.com')){events.push(JSON.parse(o.body).data[0]);return {ok:!metaFail,status:metaFail?503:200,json:async()=>metaFail?{error:{code:2}}:{events_received:1}}}
@@ -22,7 +22,7 @@ try{
  const callback=new URL(chargePayload.webhook_url).pathname,post=()=>fetch(base+callback,{method:'POST',body:JSON.stringify({venda_id:998,status:'paid'})});
  handler=createPayments(options); // Cold start: no browser session or local saved order.
  assert.equal((await post()).status,200);assert.equal(events.length,0);assert.equal(orders.length,1);
- paid=true;amount=999;assert.equal((await post()).status,409);amount=37.91;
+ paid=true;amount=999;assert.equal((await post()).status,409);amount=35.91;
  email='other@example.com';assert.equal((await post()).status,409);email=body.email;
  const forged=await fetch(base+callback+'tampered',{method:'POST',body:JSON.stringify({venda_id:998})});assert.equal(forged.status,401);
  metaFail=true;assert.equal((await post()).status,502);assert.equal(orders.length,2);assert.equal(orders[1].status,'paid');

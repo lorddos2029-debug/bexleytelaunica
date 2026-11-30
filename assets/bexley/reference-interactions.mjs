@@ -1,7 +1,7 @@
 import{catalog}from'./catalog.mjs';
 const $=s=>document.querySelector(s),panel=$('#reference-search');
 $('#reference-search-button').onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)$('#reference-search-input').focus()};
-const paths={dryfit:'/dryfit',tatica:'/tatica',vibration:'/vibration',kit:'/kit',bermuda:'/bermuda',bermuda2:'/bermuda2',polo:'/polo',calca:'/calca',jaqueta:'/jaqueta',alfaiataria:'/alfaiataria',cueca:'/cueca',palmeiras:'/palmeiras'};
+const paths={dryfit:'/dryfit',tatica:'/tatica',vibration:'/vibration',kit:'/kit',bermuda:'/bermuda',bermuda2:'/bermuda2',polo:'/polo',calca:'/calca',jaqueta:'/jaqueta',alfaiataria:'/alfaiataria',cueca:'/cueca',palmeiras:'/palmeiras',coturno:'/coturno'};
 $('#reference-search-input').oninput=e=>{const box=$('#reference-search-results');box.replaceChildren();for(const p of Object.values(catalog).filter(p=>p.name.toLowerCase().includes(e.target.value.toLowerCase()))){const a=document.createElement('a');a.href=paths[p.id];a.textContent=p.shortName;box.append(a)}};
 $('#reference-share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);$('#reference-share').setAttribute('aria-label','Link copiado')}}catch{}};
 
@@ -13,3 +13,5 @@ newsletterForm?.addEventListener('submit',event=>{event.preventDefault();if(!new
 
 // Mostra o novo kit na navegação de todos os produtos.
 for(const selector of ['#bex-menu-panel','.bex-sitemap nav']){const nav=document.querySelector(selector);if(nav&&!nav.querySelector('a[href="/palmeiras"]')){const link=document.createElement('a');link.href='/palmeiras';link.textContent='Kit Torcedor Palmeiras';nav.append(link);}}
+
+for(const selector of ['#bex-menu-panel','.bex-sitemap nav']){const nav=document.querySelector(selector);if(nav&&!nav.querySelector('a[href="/coturno"]')){const a=document.createElement('a');a.href='/coturno';a.textContent='Coturno Masculino Adventure';nav.append(a);}}

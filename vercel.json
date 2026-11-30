@@ -8,6 +8,14 @@
   },
   "rewrites": [
     {
+      "source": "/coturno",
+      "destination": "/coturno.html"
+    },
+    {
+      "source": "/coturno/",
+      "destination": "/coturno.html"
+    },
+    {
       "source": "/palmeiras",
       "destination": "/palmeiras.html"
     },

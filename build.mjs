@@ -59,3 +59,5 @@ fs.copyFileSync("dryfit.html","public/dryfit.html");for(let n=1;n<=6;n++)fs.copy
 fs.copyFileSync('palmeiras.html','public/palmeiras.html');for(let n=1;n<=6;n++)fs.copyFileSync('assets/bexley/palmeiras-'+n+'.png','public/assets/bexley/palmeiras-'+n+'.png');
 
 fs.copyFileSync('assets/bexley/black-friday-banner.png','public/assets/bexley/black-friday-banner.png');
+
+fs.copyFileSync('coturno.html','public/coturno.html');for(let n=1;n<=8;n++)fs.copyFileSync('assets/bexley/coturno-'+n+'.png','public/assets/bexley/coturno-'+n+'.png');
