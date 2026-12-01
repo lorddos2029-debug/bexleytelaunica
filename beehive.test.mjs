@@ -12,7 +12,7 @@ test('Beehive: server totals, tokenized card, durable replay, verified status an
  try{
   const config=await fetch(base+'/api/card/config').then(r=>r.json());assert.equal(config.enabled,true);assert(!JSON.stringify(config).includes('sk_fixture'));
   assert.equal((await post({...body,cpf:'11111111111'})).status,400);assert.equal(creates,0);
-  const first=await post();assert.equal(first.status,200);assert.equal(first.data.amount,8981);assert.equal(first.data.pago,false);assert.equal(first.data.pix_code,'000201-fixture');assert.equal((await post()).data.venda_id,first.data.venda_id);assert.equal(creates,1);
+  const first=await post();assert.equal(first.status,200);assert.equal(first.data.amount,8914);assert.equal(first.data.pago,false);assert.equal(first.data.pix_code,'000201-fixture');assert.equal((await post()).data.venda_id,first.data.venda_id);assert.equal(creates,1);
   assert.equal((await post({...body,frete:'free'})).status,409);
   const qr=await fetch(base+first.data.check_status_url.replace('/status/','/qr/'));assert.equal(qr.headers.get('content-type'),'image/png');
   const id=first.data.check_status_url.split('/').at(-1).slice(0,64),payment=transactions.get(first.data.venda_id),webhook=new URL(bodies[0].postbackUrl).pathname;
@@ -20,7 +20,7 @@ test('Beehive: server totals, tokenized card, durable replay, verified status an
   payment.status='paid';payment.paidAt=new Date(now).toISOString();payment.updatedAt=payment.paidAt;wrong=true;assert.equal((await fetch(base+webhook,{method:'POST',body:JSON.stringify({objectId:payment.id})})).status,409);assert.equal((await gateway.store.read(id)).status,'pending');wrong=false;
   for(let i=0;i<2;i++)assert.equal((await fetch(base+webhook,{method:'POST',body:JSON.stringify({objectId:payment.id})})).status,200);
   assert.equal((await gateway.store.read(id)).releaseCount,1);status=await fetch(base+first.data.check_status_url).then(r=>r.json());assert.equal(status.pago,true);
-  const cardBody={...body,evento_id:'ev_beehive_card_fixture',card_token:'bhp_tok_fixture',installments:3};const card=await post(cardBody,'/api/card/charge');assert.equal(card.status,200);assert.equal(card.data.amount,9780);assert.equal(card.data.payment_method,'credit_card');assert.equal(card.data.pago,false);assert.deepEqual(bodies.at(-1).card,{hash:'bhp_tok_fixture'});const stored=await gateway.store.read(card.data.check_status_url.split('/').at(-1).slice(0,64));assert(!JSON.stringify(stored).includes('bhp_tok_fixture'));
+  const cardBody={...body,evento_id:'ev_beehive_card_fixture',card_token:'bhp_tok_fixture',installments:12};const card=await post(cardBody,'/api/card/charge');assert.equal(card.status,200);assert.equal(card.data.amount,9713);assert.equal(card.data.payment_method,'credit_card');assert.equal(card.data.pago,false);assert.deepEqual(bodies.at(-1).card,{hash:'bhp_tok_fixture'});const stored=await gateway.store.read(card.data.check_status_url.split('/').at(-1).slice(0,64));assert(!JSON.stringify(stored).includes('bhp_tok_fixture'));
   assert.equal((await post({...cardBody,evento_id:'ev_beehive_raw_fixture',card:{number:'4111111111111111'}},'/api/card/charge')).status,400);
   uncertain=true;const uncertainBody={...body,evento_id:'ev_beehive_uncertain_fixture'};assert.equal((await post(uncertainBody)).status,502);const before=creates;assert.equal((await post(uncertainBody)).status,409);assert.equal(creates,before);
  }finally{await new Promise(r=>server.close(r));await fs.rm(root,{recursive:true,force:true})}

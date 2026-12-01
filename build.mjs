@@ -67,3 +67,5 @@ for(let n=1;n<=9;n++)fs.copyFileSync('assets/bexley/coturno-review-'+n+'.png','p
 for(const name of ['visa','mastercard','elo','amex'])fs.copyFileSync('assets/bexley/checkout-'+name+'.svg','public/assets/bexley/checkout-'+name+'.svg');
 
 for(const name of ['stone','norton','reclame','google','pix'])fs.copyFileSync('assets/bexley/checkout-'+name+'.png','public/assets/bexley/checkout-'+name+'.png');
+
+fs.copyFileSync('assets/bexley/payment-pix-icon.png','public/assets/bexley/payment-pix-icon.png');

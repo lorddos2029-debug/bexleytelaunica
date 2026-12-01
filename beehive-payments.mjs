@@ -12,7 +12,7 @@ export function prepareBeehiveOrder(body,req,method){
  const o=prepareVaulticOrder(body,req,{requireIPv4:false,minimumAmount:100});
  o.paymentMethod=method;o.payload.method=method;
  if(method==='credit_card'){
-  if(typeof body.card_token!=='string'||!/^[A-Za-z0-9._-]{8,512}$/.test(body.card_token)||!Number.isInteger(body.installments)||body.installments<1||body.installments>6)throw fail('invalid_card','Confira o cartão e o número de parcelas.',400);
+  if(typeof body.card_token!=='string'||!/^[A-Za-z0-9._-]{8,512}$/.test(body.card_token)||!Number.isInteger(body.installments)||body.installments<1||body.installments>12)throw fail('invalid_card','Confira o cartão e o número de parcelas.',400);
   o.orderItems.forEach((x,i)=>x.unitPrice=productFor(body.itens[i]).price);
   o.payload.items.forEach((x,i)=>{if(i<body.itens.length)x.unitPrice=productFor(body.itens[i]).price});
   o.amount=o.orderItems.reduce((s,x)=>s+x.quantity*x.unitPrice,0)+o.shippingAmount;o.payload.amount=o.amount;
