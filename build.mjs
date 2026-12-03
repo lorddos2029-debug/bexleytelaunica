@@ -69,3 +69,8 @@ for(const name of ['visa','mastercard','elo','amex'])fs.copyFileSync('assets/bex
 for(const name of ['stone','norton','reclame','google','pix'])fs.copyFileSync('assets/bexley/checkout-'+name+'.png','public/assets/bexley/checkout-'+name+'.png');
 
 fs.copyFileSync('assets/bexley/payment-pix-icon.png','public/assets/bexley/payment-pix-icon.png');
+
+fs.copyFileSync('tribase.html','public/tribase.html');
+for(const file of fs.readdirSync('assets/bexley').filter(file=>file.startsWith('tribase-')&&file.endsWith('.jpg'))){
+  fs.copyFileSync('assets/bexley/'+file,'public/assets/bexley/'+file);
+}
