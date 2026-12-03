@@ -36,3 +36,15 @@ body.reference-product{--primary:142 71% 45%;--accent:152 55% 45%;--foreground:0
 
 body.reference-product .reference-header .reference-logo{width:94px;height:94px}
 
+
+@media (max-width: 767px) {
+  body .reference-header a[href] img.reference-logo {
+    display: block;
+    width: 48px;
+    height: 48px;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transform: none;
+  }
+}
