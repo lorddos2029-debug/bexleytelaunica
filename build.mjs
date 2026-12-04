@@ -74,3 +74,8 @@ fs.copyFileSync('tribase.html','public/tribase.html');
 for(const file of fs.readdirSync('assets/bexley').filter(file=>file.startsWith('tribase-')&&file.endsWith('.jpg'))){
   fs.copyFileSync('assets/bexley/'+file,'public/assets/bexley/'+file);
 }
+
+fs.copyFileSync('oversized.html','public/oversized.html');
+for(const file of fs.readdirSync('assets/bexley').filter(file=>/^oversized-(?:review-)?[0-9]+[.]jpg$/.test(file))){
+  fs.copyFileSync('assets/bexley/'+file,'public/assets/bexley/'+file);
+}
