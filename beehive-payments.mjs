@@ -4,7 +4,7 @@ import {createBeehiveClient,BEEHIVE_BASE} from './beehive-api.mjs';
 import {createVaulticStore} from './vaultic-store.mjs';
 import {rawBody,prepareVaulticOrder,applyVaulticPayment} from './vaultic-payments.mjs';
 import {vaulticError as fail} from './vaultic-api.mjs';
-import {productFor} from './assets/bexley/catalog.mjs';
+import {checkoutUnitPrice} from './assets/bexley/catalog.mjs';
 import {createVaulticTracking} from './vaultic-tracking.mjs';
 const hash=v=>createHash('sha256').update(v).digest('hex');
 export function prepareBeehiveOrder(body,req,method){
@@ -13,8 +13,8 @@ export function prepareBeehiveOrder(body,req,method){
  o.paymentMethod=method;o.payload.method=method;
  if(method==='credit_card'){
   if(typeof body.card_token!=='string'||!/^[A-Za-z0-9._-]{8,512}$/.test(body.card_token)||!Number.isInteger(body.installments)||body.installments<1||body.installments>12)throw fail('invalid_card','Confira o cartão e o número de parcelas.',400);
-  o.orderItems.forEach((x,i)=>x.unitPrice=productFor(body.itens[i]).price);
-  o.payload.items.forEach((x,i)=>{if(i<body.itens.length)x.unitPrice=productFor(body.itens[i]).price});
+  o.orderItems.forEach((x,i)=>x.unitPrice=checkoutUnitPrice(body.itens[i]));
+  o.payload.items.forEach((x,i)=>{if(i<body.itens.length)x.unitPrice=checkoutUnitPrice(body.itens[i])});
   o.amount=o.orderItems.reduce((s,x)=>s+x.quantity*x.unitPrice,0)+o.shippingAmount;o.payload.amount=o.amount;
  }
  o.installments=method==='credit_card'?body.installments:1;

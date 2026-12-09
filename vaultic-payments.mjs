@@ -4,7 +4,7 @@ import QRCode from 'qrcode';
 import {createVaulticClient,vaulticError} from './vaultic-api.mjs';
 import {createVaulticStore} from './vaultic-store.mjs';
 import {validCPF} from './payments.mjs';
-import {productFor,validItem,pixUnitPrice} from './assets/bexley/catalog.mjs';
+import {productFor,validItem,validCoturnoOffer,checkoutPixUnitPrice} from './assets/bexley/catalog.mjs';
 import {createVaulticTracking} from './vaultic-tracking.mjs';
 const digest=v=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const statuses=new Set(['pending','under_review','paid','expired','failed','canceled','refunded','partially_refunded','med','chargeback']);
@@ -37,14 +37,14 @@ export function prepareVaulticOrder(b,req,{trustProxy=false,requireIPv4=true,min
  if(!/^55[1-9]\d{9,10}$/.test(phone))throw vaulticError('validation_error','Informe o telefone com 55, DDD e número.');
  const a=b.endereco||{},zipCode=String(a.cep||'').replace(/\D/g,''),state=String(a.uf||'').toUpperCase();
  if(!/^\d{8}$/.test(zipCode)||!/^[A-Z]{2}$/.test(state)||!String(a.logradouro||'').trim()||!String(a.numero||'').trim()||!String(a.cidade||'').trim())throw vaulticError('validation_error','Confira CEP, rua, número, cidade e UF.');
- if(!['free','sedex'].includes(b.frete)||!Array.isArray(b.itens)||!b.itens.length||b.itens.length>5||b.itens.some(x=>!validItem(x))||b.itens.reduce((n,x)=>n+x.quantity,0)>99)throw vaulticError('validation_error','Confira os produtos e a opção de frete.');
- const items=b.itens.map(x=>({title:(productFor(x).shortName+' — '+x.color+(x.size?' · Tamanho '+x.size:'')).slice(0,120),quantity:x.quantity,unitPrice:pixUnitPrice(x)}));
+ if(!['free','sedex'].includes(b.frete)||!Array.isArray(b.itens)||!b.itens.length||b.itens.length>5||b.itens.some(x=>!validItem(x))||!validCoturnoOffer(b.itens)||b.itens.reduce((n,x)=>n+x.quantity,0)>99)throw vaulticError('validation_error','Confira os produtos e a opção de frete.');
+ const items=b.itens.map(x=>({title:(productFor(x).shortName+' — '+x.color+(x.size?' · Tamanho '+x.size:'')).slice(0,120),quantity:x.quantity,unitPrice:checkoutPixUnitPrice(x)}));
  if(b.frete==='sedex')items.push({title:'Frete Sedex',quantity:1,unitPrice:1723});
  const amount=items.reduce((n,x)=>n+x.quantity*x.unitPrice,0);if(!Number.isSafeInteger(amount)||amount<minimumAmount||amount>10000000||items.some(x=>!Number.isSafeInteger(x.unitPrice)||x.unitPrice<1))throw vaulticError('amount_below_minimum','Valor do pedido fora dos limites do PIX.',422);
  const customer={name,email,document:String(b.cpf).replace(/\D/g,''),phone,address:{street:String(a.logradouro).trim(),number:String(a.numero).trim(),zipCode,city:String(a.cidade).trim(),state,...(a.complemento?{complement:String(a.complemento).slice(0,100)}:{}),...(a.bairro?{neighborhood:String(a.bairro).slice(0,100)}:{})}};
  const id=digest(b.evento_id),fingerprint=digest({items,customer,frete:b.frete});
  const proto=req.headers['x-forwarded-proto']==='https'?'https':'http',host=String(req.headers.host||'');
- return {id,fingerprint,amount,createdAt:Date.now(),orderItems:b.itens.map(x=>({name:productFor(x).shortName,color:x.color,size:x.size||'',quantity:x.quantity,unitPrice:pixUnitPrice(x),image:productFor(x).images[x.color]})),shippingAmount:b.frete==='sedex'?1723:0,status:'pending',order_status:'aguardando pagamento',events:{},releaseCount:0,fulfillment:'awaiting_payment',idempotencyKey:'pedido-'+id,payload:{method:'pix',amount,description:'Pedido '+id,isPhysicalProduct:true,...(requireIPv4?{payerIp:buyerIPv4(req,{trustProxy})}:{}),customer,items,metadata:{orderId:id},...(host?{sourceUrl:proto+'://'+host+'/checkout'}:{})}};
+ return {id,fingerprint,amount,createdAt:Date.now(),orderItems:b.itens.map(x=>({name:productFor(x).shortName,color:x.color,size:x.size||'',quantity:x.quantity,unitPrice:checkoutPixUnitPrice(x),image:productFor(x).images[x.color]})),shippingAmount:b.frete==='sedex'?1723:0,status:'pending',order_status:'aguardando pagamento',events:{},releaseCount:0,fulfillment:'awaiting_payment',idempotencyKey:'pedido-'+id,payload:{method:'pix',amount,description:'Pedido '+id,isPhysicalProduct:true,...(requireIPv4?{payerIp:buyerIPv4(req,{trustProxy})}:{}),customer,items,metadata:{orderId:id},...(host?{sourceUrl:proto+'://'+host+'/checkout'}:{})}};
 }
 // Applied only after a verified webhook or an authenticated server GET.
 export function applyVaulticPayment(order,payment,{eventId,now=Date.now()}={}){
