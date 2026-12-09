@@ -7,15 +7,4 @@ const pix=prepareBeehiveOrder(body,req,'pix');assert.equal(pix.amount,12582);ass
 const $=load(fs.readFileSync('coturno.html','utf8'));assert.equal($('h1').text(),p.name);assert.equal($('[data-size]').length,8);assert.equal($('[data-color]').length,2);assert.equal($('[data-gallery]').length,8);assert.equal($('#avaliacoes article').length,29);assert.equal($('#avaliacoes .review-verified').length,20);assert.equal($('#avaliacoes .review-stars[aria-label="4 de 5 estrelas"]').length,1);assert.equal($('#avaliacoes article img').length,9);assert.equal($('.reference-customer-photos img').length,9);for(let n=1;n<=8;n++)assert(fs.existsSync('assets/bexley/coturno-'+n+'.png'));const home=load(fs.readFileSync('index.html','utf8'));assert.equal(home('[data-home-product="coturno"]').length,1);assert(!/\bpix\b/i.test(home('#home-track').text()));console.log('PASS: 16 variações do coturno, oito fotos, tamanho obrigatório, Pix 10% em todos os produtos, frete e cartão sem desconto.');
 
 const offer = {productId:'coturno', color:'Preto', size:'39', quantity:1, coturnoOffer:true};
-const itemsWithOffer = [...body.itens, offer];
-const pixWithOffer = prepareBeehiveOrder({...body, itens:itemsWithOffer}, req, 'pix');
-assert.equal(pixWithOffer.amount, 18244);
-assert.equal(pixWithOffer.orderItems[1].unitPrice, 5662);
-assert.equal(pixWithOffer.orderItems[1].color, 'Preto');
-assert.equal(pixWithOffer.orderItems[1].size, '39');
-const cardWithOffer = prepareBeehiveOrder({...body, itens:itemsWithOffer, card_token:'card_fixture_token', installments:1}, req, 'credit_card');
-assert.equal(cardWithOffer.amount, 20271);
-assert.equal(cardWithOffer.orderItems[1].unitPrice, 6291);
-for (const itens of [[offer], [...itemsWithOffer, offer], [...body.itens, {...offer, quantity:2}]]) {
-  assert.throws(() => prepareBeehiveOrder({...body, itens}, req, 'pix'), {code:'validation_error'});
-}
+assert.throws(() => prepareBeehiveOrder({...body, itens:[...body.itens, offer]}, req, 'pix'), {code:'validation_error'});

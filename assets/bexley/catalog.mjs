@@ -4,17 +4,11 @@ export const validItem=item=>!!productFor(item)&&productFor(item).colors.include
 export const pixUnitPrice=item=>Math.round(productFor(item).price*(100-(productFor(item).pixDiscount??10))/100);
 
 export const coturnoOfferDiscount = 10;
-export const canAddCoturnoOffer = items =>
-  items.some(item => item.productId === 'coturno' && !item.coturnoOffer) &&
-  items.length < 5 && items.reduce((sum, item) => sum + item.quantity, 0) < 99;
-
-export function validCoturnoOffer(items) {
-  const offerItems = items.filter(item => item.coturnoOffer !== undefined);
-  if (!offerItems.length) return true;
-  const [offer] = offerItems;
-  return offerItems.length === 1 && offer.coturnoOffer === true &&
-    offer.productId === 'coturno' && offer.quantity === 1 &&
-    canAddCoturnoOffer(items.filter(item => item !== offer));
+export function validCoturnoOffer(items, postPurchase = false) {
+  if (!postPurchase) return items.every(item => item.coturnoOffer === undefined);
+  const [offer] = items;
+  return items.length === 1 && offer.productId === 'coturno' &&
+    offer.quantity === 1 && offer.coturnoOffer === true;
 }
 
 export const checkoutUnitPrice = item => item.coturnoOffer === true

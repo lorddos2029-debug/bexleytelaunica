@@ -4,13 +4,15 @@ import {createBeehiveClient,BEEHIVE_BASE} from './beehive-api.mjs';
 import {createVaulticStore} from './vaultic-store.mjs';
 import {rawBody,prepareVaulticOrder,applyVaulticPayment} from './vaultic-payments.mjs';
 import {vaulticError as fail} from './vaultic-api.mjs';
-import {checkoutUnitPrice} from './assets/bexley/catalog.mjs';
+import {catalog,checkoutUnitPrice} from './assets/bexley/catalog.mjs';
 import {createVaulticTracking} from './vaultic-tracking.mjs';
 const hash=v=>createHash('sha256').update(v).digest('hex');
-export function prepareBeehiveOrder(body,req,method){
+export function prepareBeehiveOrder(body,req,method,{postPurchase=false}={}){
  if(body.card||body.card_number||body.cvv)throw fail('invalid_card','Envie somente o token do cartão.',400);
- const o=prepareVaulticOrder(body,req,{requireIPv4:false,minimumAmount:100});
+ const o=prepareVaulticOrder(body,req,{requireIPv4:false,minimumAmount:100,postPurchase});
  o.paymentMethod=method;o.payload.method=method;
+ o.orderItems.forEach((item,index)=>item.productId=body.itens[index].productId||'vibration');
+ if(postPurchase)o.coturnoUpsell=true;
  if(method==='credit_card'){
   if(typeof body.card_token!=='string'||!/^[A-Za-z0-9._-]{8,512}$/.test(body.card_token)||!Number.isInteger(body.installments)||body.installments<1||body.installments>12)throw fail('invalid_card','Confira o cartão e o número de parcelas.',400);
   o.orderItems.forEach((x,i)=>x.unitPrice=checkoutUnitPrice(body.itens[i]));
@@ -35,7 +37,25 @@ export function createBeehivePayments({env=process.env,root,fetcher=fetch,now=Da
  const secret=env.BEEHIVE_STATUS_SECRET||env.BEEHIVE_SECRET_KEY;
  const tokenFor=id=>id+'_'+createHmac('sha256',secret).update('beehive-status:'+id).digest('hex');
  function idFor(token){if(!/^[a-f0-9]{64}_[a-f0-9]{64}$/.test(token))return null;const id=token.slice(0,64);return timingSafeEqual(Buffer.from(token),Buffer.from(tokenFor(id)))?id:null}
- const view=o=>({ok:true,gateway:'beehive',amount:o.amount,valor:o.amount/100,valor_centavos:o.amount,venda_id:o.beehive_payment_id,evento_id:'beehive-'+o.id,payment_method:o.paymentMethod,status:o.status,pago:o.status==='paid'&&!!o.paidAt,pix_code:o.copyPaste||'',expira_em:o.expiresAt,order_summary:{items:o.orderItems,shipping:o.shippingAmount,total:o.amount},check_status_url:'/api/beehive/status/'+tokenFor(o.id)});
+ function qualifiesForCoturnoUpsell(o){
+  return o?.status==='paid'&&!!o.paidAt&&o.paymentMethod&& !o.coturnoUpsell&&
+    o.orderItems?.some(item=>item.productId==='coturno'||(!item.productId&&item.name===catalog.coturno.shortName));
+ }
+ async function prepareUpsellBody(selection,req,method){
+  if(method!=='pix'||typeof selection?.originalStatusToken!=='string')throw fail('invalid_upsell','Oferta inválida.',400);
+  const parentId=idFor(selection.originalStatusToken);
+  const original=parentId&&await store.read(parentId);
+  if(!qualifiesForCoturnoUpsell(original))throw fail('upsell_unavailable','A oferta está disponível após a confirmação da compra do coturno.',409);
+  const customer=original.payload.customer,a=customer.address;
+  return {
+   ...original.tracking,
+   nome:customer.name,email:customer.email,cpf:customer.document,telefone:customer.phone,
+   endereco:{logradouro:a.street,numero:a.number,complemento:a.complement,bairro:a.neighborhood,cidade:a.city,uf:a.state,cep:a.zipCode},
+   frete:'free',evento_id:'ev_coturno_upsell_'+parentId,
+   itens:[{productId:'coturno',color:selection.color,size:selection.size,quantity:1,coturnoOffer:true}]
+  };
+ }
+ const view=o=>({ok:true,gateway:'beehive',amount:o.amount,valor:o.amount/100,valor_centavos:o.amount,venda_id:o.beehive_payment_id,evento_id:'beehive-'+o.id,payment_method:o.paymentMethod,coturno_upsell_available:!!qualifiesForCoturnoUpsell(o),status:o.status,pago:o.status==='paid'&&!!o.paidAt,pix_code:o.copyPaste||'',expira_em:o.expiresAt,order_summary:{items:o.orderItems,shipping:o.shippingAmount,total:o.amount},check_status_url:'/api/beehive/status/'+tokenFor(o.id)});
  async function reconcile(id,eventId){const o=await store.read(id);if(!o?.beehive_payment_id)throw fail('not_found','Pedido não encontrado.',404);const p=await client.status(BEEHIVE_BASE+'/transactions/'+o.beehive_payment_id);return store.transaction(id,current=>applyBeehivePayment(current,p,{eventId,now:now()}));}
  async function handle(req,res,route){
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});return res.end(JSON.stringify(data))};
@@ -59,8 +79,10 @@ export function createBeehivePayments({env=process.env,root,fetcher=fetch,now=Da
    }
    if(req.method!=='POST'||!['/api/charge','/api/card/charge'].includes(route))return send(404,{ok:false,error:'Rota não encontrada.'});
    if(req.headers.origin&&!['https://'+req.headers.host,'http://'+req.headers.host].includes(req.headers.origin))throw fail('invalid_origin','Origem não autorizada.',403);
-   const body=JSON.parse(await rawBody(req,20000)),method=route==='/api/card/charge'?'credit_card':'pix';
-   const prepared=prepareBeehiveOrder(body,req,method);prepared.createdAt=now();
+   const input=JSON.parse(await rawBody(req,20000)),method=route==='/api/card/charge'?'credit_card':'pix';
+   const postPurchase=Object.hasOwn(input,'coturnoUpsell');
+   const body=postPurchase?await prepareUpsellBody(input.coturnoUpsell,req,method):input;
+   const prepared=prepareBeehiveOrder(body,req,method,{postPurchase});prepared.createdAt=now();
    let order=await store.transaction(prepared.id,o=>{if(o){if(o.fingerprint!==prepared.fingerprint)throw fail('idempotency_conflict','O pedido foi alterado. Inicie uma nova tentativa.',409,{retryNewOrder:true});return}return prepared});
    if(order.beehive_payment_id){send(200,view(order));track(order.id);return}
    const owner=randomUUID();order=await store.transaction(order.id,o=>{if(o.creationOwner)throw fail('payment_pending','Este pedido já está sendo processado. Aguarde a confirmação antes de tentar novamente.',409);o.creationOwner=owner;return o});

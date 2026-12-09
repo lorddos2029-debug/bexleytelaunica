@@ -22,6 +22,28 @@ test('Beehive: server totals, tokenized card, durable replay, verified status an
   assert.equal((await gateway.store.read(id)).releaseCount,1);status=await fetch(base+first.data.check_status_url).then(r=>r.json());assert.equal(status.pago,true);
   const cardBody={...body,evento_id:'ev_beehive_card_fixture',card_token:'bhp_tok_fixture',installments:12};const card=await post(cardBody,'/api/card/charge');assert.equal(card.status,200);assert.equal(card.data.amount,9713);assert.equal(card.data.payment_method,'credit_card');assert.equal(card.data.pago,false);assert.deepEqual(bodies.at(-1).card,{hash:'bhp_tok_fixture'});const stored=await gateway.store.read(card.data.check_status_url.split('/').at(-1).slice(0,64));assert(!JSON.stringify(stored).includes('bhp_tok_fixture'));
   assert.equal((await post({...cardBody,evento_id:'ev_beehive_raw_fixture',card:{number:'4111111111111111'}},'/api/card/charge')).status,400);
+
+  const coturno = await post({...body, evento_id:'ev_beehive_coturno_fixture', itens:[{productId:'coturno', color:'Preto', size:'40', quantity:1}]});
+  assert.equal(coturno.status,200);
+  assert.equal(coturno.data.coturno_upsell_available,false);
+  const selection={coturnoUpsell:{originalStatusToken:coturno.data.check_status_url.split('/').at(-1),color:'Marrom',size:'42'}};
+  assert.equal((await post(selection)).status,409);
+  const purchased=transactions.get(coturno.data.venda_id);
+  now+=6000;
+  purchased.status='paid';
+  purchased.paidAt=purchased.updatedAt=new Date(now).toISOString();
+  const approved=await fetch(base+coturno.data.check_status_url).then(r=>r.json());
+  assert.equal(approved.coturno_upsell_available,true);
+  assert.equal(status.coturno_upsell_available,false);
+  const upsell=await post(selection);
+  assert.equal(upsell.status,200);
+  assert.equal(upsell.data.amount,5662);
+  assert.equal(upsell.data.coturno_upsell_available,false);
+  assert.equal(upsell.data.order_summary.items[0].size,'42');
+  assert.equal(upsell.data.order_summary.items[0].color,'Marrom');
+  assert.notEqual(upsell.data.venda_id,coturno.data.venda_id);
+  assert.equal((await post(selection)).data.venda_id,upsell.data.venda_id);
+  assert.equal((await post({coturnoUpsell:{...selection.coturnoUpsell,size:'43'}})).status,409);
   uncertain=true;const uncertainBody={...body,evento_id:'ev_beehive_uncertain_fixture'};assert.equal((await post(uncertainBody)).status,502);const before=creates;assert.equal((await post(uncertainBody)).status,409);assert.equal(creates,before);
  }finally{await new Promise(r=>server.close(r));await fs.rm(root,{recursive:true,force:true})}
 });
