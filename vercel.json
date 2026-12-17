@@ -7,10 +7,30 @@
     }
   },
   "rewrites": [
-    { "source": "/oversized", "destination": "/oversized.html" },
-    { "source": "/oversized/", "destination": "/oversized.html" },
-    { "source": "/tribase", "destination": "/tribase.html" },
-    { "source": "/tribase/", "destination": "/tribase.html" },
+    {
+      "source": "/goat",
+      "destination": "/goat.html"
+    },
+    {
+      "source": "/goat/",
+      "destination": "/goat.html"
+    },
+    {
+      "source": "/oversized",
+      "destination": "/oversized.html"
+    },
+    {
+      "source": "/oversized/",
+      "destination": "/oversized.html"
+    },
+    {
+      "source": "/tribase",
+      "destination": "/tribase.html"
+    },
+    {
+      "source": "/tribase/",
+      "destination": "/tribase.html"
+    },
     {
       "source": "/coturno",
       "destination": "/coturno.html"
