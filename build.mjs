@@ -81,3 +81,7 @@ for(const file of fs.readdirSync('assets/bexley').filter(file=>/^oversized-(?:re
 }
 
 fs.copyFileSync('goat.html','public/goat.html');for(let n=1;n<=5;n++)fs.copyFileSync('assets/bexley/goat-'+n+'.png','public/assets/bexley/goat-'+n+'.png');for(let n=1;n<=9;n++)fs.copyFileSync('assets/bexley/goat-review-'+n+'.png','public/assets/bexley/goat-review-'+n+'.png');
+
+fs.copyFileSync('cargo.html','public/cargo.html');for(let n=1;n<=12;n++)fs.copyFileSync('assets/bexley/cargo-'+n+'.png','public/assets/bexley/cargo-'+n+'.png');
+
+for(let n=13;n<=16;n++)fs.copyFileSync('assets/bexley/cargo-'+n+'.png','public/assets/bexley/cargo-'+n+'.png');
