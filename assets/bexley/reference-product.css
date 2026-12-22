@@ -48,3 +48,4 @@ body.reference-product .reference-header .reference-logo{width:94px;height:94px}
     transform: none;
   }
 }
+@media(max-width:767px){body .reference-header a[href] img.reference-logo{width:100px;height:100px;max-width:none;max-height:none}body .reference-header a[href]:has(img.reference-logo){width:120px;height:64px}}
