@@ -8,6 +8,14 @@
   },
   "rewrites": [
     {
+      "source": "/primacial",
+      "destination": "/primacial.html"
+    },
+    {
+      "source": "/primacial/",
+      "destination": "/primacial.html"
+    },
+    {
       "source": "/cargo",
       "destination": "/cargo.html"
     },
