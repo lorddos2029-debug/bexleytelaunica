@@ -49,3 +49,6 @@ body.reference-product .reference-header .reference-logo{width:94px;height:94px}
   }
 }
 @media(max-width:767px){body .reference-header a[href] img.reference-logo{width:100px;height:100px;max-width:none;max-height:none}body .reference-header a[href]:has(img.reference-logo){width:120px;height:64px}}
+
+/* Keep the full brand mark centered inside the mobile header. */
+@media(max-width:767px){body .reference-header a[href]:has(img.reference-logo){position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:52px;display:flex;align-items:center;justify-content:center;overflow:hidden}body .reference-header a[href] img.reference-logo{display:block;flex:none;width:84px;height:84px;max-width:none;max-height:none;object-fit:contain;transform:none}}
