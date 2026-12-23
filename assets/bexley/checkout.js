@@ -1,6 +1,6 @@
 let checkoutTimerHandle=null,checkoutTimerDeadline=0;
 function syncPaymentTimer(){const box=document.querySelector('#checkout-payment-timer');if(!box)return;clearInterval(checkoutTimerHandle);box.hidden=step!=='payment';if(box.hidden)return;if(!checkoutTimerDeadline)checkoutTimerDeadline=Date.now()+600000;const render=()=>{const remaining=Math.max(0,Math.ceil((checkoutTimerDeadline-Date.now())/1000));document.querySelector('#checkout-timer-value').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');if(!remaining)clearInterval(checkoutTimerHandle)};render();checkoutTimerHandle=setInterval(render,1000)}
-import {tokenizeBeehiveCard} from './beehive-card.mjs';
+import {tokenizeBeehiveCard,prepareBeehiveCard} from './beehive-card.mjs';
 import {formatMobile,validMobile,vaulticPhone} from './checkout-phone.mjs';
 import {catalog,productFor,validItem,checkoutUnitPrice,checkoutPixUnitPrice} from './catalog.mjs';
 history.scrollRestoration='manual';
@@ -67,7 +67,7 @@ try{const saved=JSON.parse(sessionStorage.getItem('bexley-charge')||'null');if(s
 // Exibe o benefício somente quando há desconto real no pedido.
 
 fetch('/api/card/config').then(r=>r.json()).then(config=>{const enabled=config.enabled===true&&typeof config.publicKey==='string';document.querySelector('[name="payment-method"][value="credit_card"]').disabled=!enabled;$('#card-choice').setAttribute('aria-disabled',!enabled);$('#card-availability').textContent=enabled?'Até 12x no cartão':'Temporariamente indisponível'}).catch(()=>{$('#card-availability').textContent='Temporariamente indisponível'});
-document.querySelectorAll('[name="payment-method"]').forEach(input=>input.addEventListener('change',()=>{paymentMethod=input.value;const card=paymentMethod==='credit_card';$('#reference-pix-explanation').hidden=card;$('#card-fields').hidden=!card;for(const id of ['card-holder','card-number','card-expiry','card-cvv'])$('#'+id).required=card;$('#generate').textContent=card?'Finalizar compra ›':'Finalizar compra ›';$('#error').hidden=true;refreshTotal()}));
+document.querySelectorAll('[name="payment-method"]').forEach(input=>input.addEventListener('change',()=>{paymentMethod=input.value;const card=paymentMethod==='credit_card';if(card)prepareBeehiveCard().catch(()=>{});$('#reference-pix-explanation').hidden=card;$('#card-fields').hidden=!card;for(const id of ['card-holder','card-number','card-expiry','card-cvv'])$('#'+id).required=card;$('#generate').textContent=card?'Finalizar compra ›':'Finalizar compra ›';$('#error').hidden=true;refreshTotal()}));
 $('#card-number').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,19).replace(/(.{4})/g,'$1 ').trim()});
 $('#card-expiry').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6).replace(/^(\d{2})(\d)/,'$1/$2')});
 const submitPix=$('#form').onsubmit;
