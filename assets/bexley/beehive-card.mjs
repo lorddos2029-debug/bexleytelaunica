@@ -36,11 +36,30 @@ export function validCard(card){
  const number=String(card.number||'').replace(/\D/g,'');if(!/^\d{13,19}$/.test(number)||/^(\d)\1+$/.test(number)||!/^\d{3,4}$/.test(card.cvv||'')||!String(card.holderName||'').trim().includes(' '))return false;
  let sum=0,double=false;for(let i=number.length-1;i>=0;i--){let n=Number(number[i]);if(double){n*=2;if(n>9)n-=9}sum+=n;double=!double}const month=Number(card.expMonth),year=Number(card.expYear),now=new Date();return sum%10===0&&month>=1&&month<=12&&year<=now.getFullYear()+25&&new Date(year,month,1)>now;
 }
+export function cardFailure(error,stage){
+ const raw=typeof error==='string'?error:String(error?.message||error?.error?.message||'');
+ let reason;
+ if(/public.?key|chave.*p.blica|unauthorized|n.o autorizad|credencia|invalid.*key|api.?key/i.test(raw))reason='A Beehive recusou a configuração do cartão. Entre em contato com a loja.';
+ else if(/rate.?limit|too many|limite de requisi/i.test(raw))reason='A Beehive limitou as tentativas de validação. Aguarde alguns minutos antes de tentar novamente.';
+ else if(/fetch|network|conex|connec|timeout|timed.?out|cors/i.test(raw))reason='Não foi possível conectar ao serviço de validação da Beehive. Verifique a conexão e tente novamente.';
+ else if(/holder|titular|sobrenome/i.test(raw))reason='Confira o nome completo do titular, exatamente como consta no cartão.';
+ else if(/expMonth|expirationMonth|m.s|month/i.test(raw))reason='Confira o mês de validade do cartão.';
+ else if(/expYear|expirationYear|year|ano|expired|expirad/i.test(raw))reason='Confira o ano de validade do cartão.';
+ else if(/cvv|cvc|security.?code|c.digo de seguran/i.test(raw))reason='Confira o código de segurança do cartão.';
+ else if(/card.number|n.mero.*cart.o|card.?number/i.test(raw))reason='Confira o número do cartão.';
+ else if(stage==='C01')reason='A Beehive não conseguiu consultar a autenticação do cartão. Tente novamente em alguns instantes.';
+ else if(stage==='C02')reason='A autenticação do banco não foi concluída. Permita a abertura da tela de autenticação e tente novamente.';
+ else if(stage==='C04')reason='A Beehive retornou um token de cartão incompatível. Entre em contato com a loja.';
+ else reason='A Beehive não conseguiu gerar o token deste cartão. Confira os dados ou utilize outro cartão.';
+ return new Error(reason+' (Código '+stage+')');
+}
 export async function tokenizeBeehiveCard(card,{amount,installments,onAuthenticating=()=>{}}){
  if(!validCard(card))throw new Error('Confira o número, nome, validade e código de segurança do cartão.');
- const sdk=await prepareBeehiveCard();try{
-  if(await sdk.is3DSAvailable()){onAuthenticating();await sdk.authenticate3DS({amount,currency:'brl',installments,card})}
-  const result=await sdk.encrypt(card);const token=typeof result==='string'?result:result?.hash||result?.token||result?.id;
-  if(typeof token!=='string'||!/^[A-Za-z0-9._-]{8,512}$/.test(token))throw failure('A Beehive não retornou um token válido. Tente novamente.');return token;
- }catch{throw new Error('Não foi possível validar o cartão. Confira os dados, conclua a autenticação solicitada ou escolha PIX.')}
+ const sdk=await prepareBeehiveCard();
+ let available;try{available=await sdk.is3DSAvailable()}catch(error){throw cardFailure(error,'C01')}
+ if(available){onAuthenticating();try{const result=await sdk.authenticate3DS({amount,currency:'brl',installments,card});if(result===false)throw new Error('authentication incomplete')}catch(error){throw cardFailure(error,'C02')}}
+ let result;try{result=await sdk.encrypt(card)}catch(error){throw cardFailure(error,'C03')}
+ const token=typeof result==='string'?result:result?.hash||result?.token||result?.id;
+ if(typeof token!=='string'||!/^[A-Za-z0-9._-]{8,512}$/.test(token))throw cardFailure(null,'C04');
+ return token;
 }
