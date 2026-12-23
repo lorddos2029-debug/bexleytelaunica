@@ -60,6 +60,6 @@ export async function tokenizeBeehiveCard(card,{amount,installments,onAuthentica
  if(available){onAuthenticating();try{const result=await sdk.authenticate3DS({amount,currency:'brl',installments,card});if(result===false)throw new Error('authentication incomplete')}catch(error){throw cardFailure(error,'C02')}}
  let result;try{result=await sdk.encrypt(card)}catch(error){throw cardFailure(error,'C03')}
  const token=typeof result==='string'?result:result?.hash||result?.token||result?.id;
- if(typeof token!=='string'||!/^[A-Za-z0-9._-]{8,512}$/.test(token))throw cardFailure(null,'C04');
+ if(typeof token!=='string'||!/^[A-Za-z0-9+/_=.-]{8,8192}$/.test(token))throw cardFailure(null,'C04');
  return token;
 }

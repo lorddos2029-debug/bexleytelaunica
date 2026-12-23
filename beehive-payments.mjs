@@ -14,7 +14,7 @@ export function prepareBeehiveOrder(body,req,method,{postPurchase=false}={}){
  o.orderItems.forEach((item,index)=>item.productId=body.itens[index].productId||'vibration');
  if(postPurchase)o.coturnoUpsell=true;
  if(method==='credit_card'){
-  if(typeof body.card_token!=='string'||!/^[A-Za-z0-9._-]{8,512}$/.test(body.card_token)||!Number.isInteger(body.installments)||body.installments<1||body.installments>12)throw fail('invalid_card','Confira o cartão e o número de parcelas.',400);
+  if(typeof body.card_token!=='string'||!/^[A-Za-z0-9+/_=.-]{8,8192}$/.test(body.card_token)||!Number.isInteger(body.installments)||body.installments<1||body.installments>12)throw fail('invalid_card','Confira o cartão e o número de parcelas.',400);
   o.orderItems.forEach((x,i)=>x.unitPrice=checkoutUnitPrice(body.itens[i]));
   o.payload.items.forEach((x,i)=>{if(i<body.itens.length)x.unitPrice=checkoutUnitPrice(body.itens[i])});
   o.amount=o.orderItems.reduce((s,x)=>s+x.quantity*x.unitPrice,0)+o.shippingAmount;o.payload.amount=o.amount;
