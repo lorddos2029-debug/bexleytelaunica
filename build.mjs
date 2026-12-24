@@ -92,3 +92,5 @@ fs.rmSync('public/palmeiras.html',{force:true});
 fs.copyFileSync('primacial.html','public/primacial.html');for(let n=1;n<=6;n++){fs.copyFileSync('assets/bexley/primacial-'+n+'.png','public/assets/bexley/primacial-'+n+'.png');fs.copyFileSync('assets/bexley/primacial-review-'+n+'.png','public/assets/bexley/primacial-review-'+n+'.png');}
 
 fs.copyFileSync('primacial3.html','public/primacial3.html');for(let n=1;n<=8;n++)fs.copyFileSync('assets/bexley/primacial3-'+n+'.png','public/assets/bexley/primacial3-'+n+'.png');for(let n=1;n<=6;n++)fs.copyFileSync('assets/bexley/primacial3-review-'+n+'.png','public/assets/bexley/primacial3-review-'+n+'.png');
+
+fs.copyFileSync('primacial4.html','public/primacial4.html');for(let n=1;n<=7;n++)fs.copyFileSync('assets/bexley/primacial4-'+n+'.png','public/assets/bexley/primacial4-'+n+'.png');for(let n=1;n<=6;n++)fs.copyFileSync('assets/bexley/primacial4-review-'+n+'.png','public/assets/bexley/primacial4-review-'+n+'.png');

@@ -1,7 +1,7 @@
 import{catalog}from'./catalog.mjs';
 const $=s=>document.querySelector(s),panel=$('#reference-search');
 $('#reference-search-button').onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden)$('#reference-search-input').focus()};
-const paths={primacial3:'/primacial3',primacial:'/primacial',cargo:'/cargo',goat:'/goat',dryfit:'/dryfit',tatica:'/tatica',vibration:'/vibration',kit:'/kit',bermuda:'/bermuda',bermuda2:'/bermuda2',polo:'/polo',calca:'/calca',jaqueta:'/jaqueta',alfaiataria:'/alfaiataria',cueca:'/cueca',coturno:'/coturno',tribase:'/tribase',oversized:'/oversized'};
+const paths={primacial4:'/primacial4',primacial3:'/primacial3',primacial:'/primacial',cargo:'/cargo',goat:'/goat',dryfit:'/dryfit',tatica:'/tatica',vibration:'/vibration',kit:'/kit',bermuda:'/bermuda',bermuda2:'/bermuda2',polo:'/polo',calca:'/calca',jaqueta:'/jaqueta',alfaiataria:'/alfaiataria',cueca:'/cueca',coturno:'/coturno',tribase:'/tribase',oversized:'/oversized'};
 $('#reference-search-input').oninput=e=>{const box=$('#reference-search-results');box.replaceChildren();for(const p of Object.values(catalog).filter(p=>p.name.toLowerCase().includes(e.target.value.toLowerCase()))){const a=document.createElement('a');a.href=paths[p.id];a.textContent=p.shortName;box.append(a)}};
 $('#reference-share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);$('#reference-share').setAttribute('aria-label','Link copiado')}}catch{}};
 
@@ -22,3 +22,5 @@ for(const selector of ['#bex-menu-panel','.bex-sitemap nav']){const nav=document
 for(const selector of ["#bex-menu-panel",".bex-sitemap nav"]){const nav=document.querySelector(selector);if(nav&&!nav.querySelector('a[href="/primacial"]')){const a=document.createElement("a");a.href="/primacial";a.textContent="Kit Body Splash Barbarius + Vibration";nav.append(a)}}
 
 for(const selector of ["#bex-menu-panel",".bex-sitemap nav"]){const nav=document.querySelector(selector);if(nav&&!nav.querySelector('a[href="/primacial3"]')){const a=document.createElement("a");a.href="/primacial3";a.textContent="Kit 3 Body Splash Primacial";nav.append(a)}}
+
+for(const selector of ["#bex-menu-panel",".bex-sitemap nav"]){const nav=document.querySelector(selector);if(nav&&!nav.querySelector('a[href="/primacial4"]')){const a=document.createElement("a");a.href="/primacial4";a.textContent="Kit Barbarius, Midtown + Vibration";nav.append(a)}}
